@@ -1,0 +1,67 @@
+### Test Auth Service - Register API
+
+### Variables
+@authServiceUrl = http://localhost:5001
+@apiGatewayUrl = http://localhost:5000
+
+### Test 1: Register new user (Direct to AuthService)
+POST {{authServiceUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Nguyen Van A",
+  "phone": "0901234567",
+  "password": "MySecurePassword123!"
+}
+
+### Expected Response:
+# {
+#   "userId": "uuid-string",
+#   "next": "/complete-profile"
+# }
+
+###
+
+### Test 2: Register duplicate phone (should fail)
+POST {{authServiceUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Tran Thi B",
+  "phone": "0901234567",
+  "password": "AnotherPassword456!"
+}
+
+### Expected Response:
+# {
+#   "error": "PHONE_EXISTS"
+# }
+
+###
+
+### Test 3: Register via API Gateway
+POST {{apiGatewayUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Le Van C",
+  "phone": "0912345678",
+  "password": "SecurePass789!"
+}
+
+### Expected Response:
+# {
+#   "userId": "uuid-string",
+#   "next": "/complete-profile"
+# }
+
+###
+
+### Test 4: Login (for testing)
+POST {{authServiceUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "phone": "0901234567",
+  "password": "MySecurePassword123!"
+}

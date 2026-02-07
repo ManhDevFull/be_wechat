@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+option csharp_namespace = "UserService.Grpc";
+
+package user;
+
+service UserGrpc {
+  rpc CheckAndCreateUser (CreateUserRequest) returns (CreateUserResponse);
+}
+
+message CreateUserRequest {
+  string name = 1;
+  string phone = 2;
+  string passwordHash = 3;
+}
+
+message CreateUserResponse {
+  bool success = 1;
+  string userId = 2;
+  string error = 3;
+}

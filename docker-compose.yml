@@ -1,0 +1,62 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: friend-db
+    environment:
+      POSTGRES_DB: friend_db
+      POSTGRES_USER: manh
+      POSTGRES_PASSWORD: Manh2005@
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ../DB/docker-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+  userservice:
+    build:
+      context: .
+      target: userservice
+    container_name: friend-userservice
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=friend_db;Username=manh;Password=Manh2005@;Ssl Mode=Disable;Trust Server Certificate=true
+      ASPNETCORE_URLS: http://0.0.0.0:5002
+    depends_on:
+      - db
+    ports:
+      - "5002:5002"
+
+  authservice:
+    build:
+      context: .
+      target: authservice
+    container_name: friend-authservice
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=friend_db;Username=manh;Password=Manh2005@;Ssl Mode=Disable;Trust Server Certificate=true
+      Grpc__UserService: http://userservice:5002
+      ASPNETCORE_URLS: http://0.0.0.0:5001
+    depends_on:
+      - db
+      - userservice
+    ports:
+      - "5001:5001"
+
+  apigateway:
+    build:
+      context: .
+      target: apigateway
+    container_name: friend-apigateway
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:5000
+      ReverseProxy__Clusters__userCluster__Destinations__userService__Address: http://userservice:5002/
+      ReverseProxy__Clusters__authCluster__Destinations__authService__Address: http://authservice:5001/
+    depends_on:
+      - authservice
+      - userservice
+    ports:
+      - "5000:5000"
+
+volumes:
+  db-data:
